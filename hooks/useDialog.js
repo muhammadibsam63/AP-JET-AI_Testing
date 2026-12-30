@@ -15,7 +15,7 @@ const FOCUSABLE_SELECTOR = [
  * Accessible dialog behavior for modals and the mobile navigation drawer:
  * locks page scroll, traps focus, closes on Escape and restores focus on exit.
  */
-export function useDialog(onClose, panelRef) {
+export function useDialog(onClose, panelRef, active = true) {
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -23,6 +23,7 @@ export function useDialog(onClose, panelRef) {
   }, [onClose]);
 
   useEffect(() => {
+    if (!active) return undefined;
     const panel = panelRef.current;
     if (!panel) return undefined;
 
@@ -95,5 +96,5 @@ export function useDialog(onClose, panelRef) {
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, [panelRef]);
+  }, [active, panelRef]);
 }
