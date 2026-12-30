@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ListChecks, Menu, Plus, RotateCw, WifiOff } from "lucide-react";
+import { Info, ListChecks, Menu, Plus, RotateCw, WifiOff } from "lucide-react";
 import Sidebar from "./Sidebar";
 import ThemeToggle from "./ThemeToggle";
 import StatsGrid from "./StatsGrid";
@@ -24,6 +24,7 @@ function makeQueryKey(query) {
 
 export default function DashboardClient() {
   const [dbState, setDbState] = useState("checking");
+  const [storeMode, setStoreMode] = useState(null);
   const [dbError, setDbError] = useState("");
   const [initialLoading, setInitialLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
@@ -116,6 +117,7 @@ export default function DashboardClient() {
         if (response.ok && data?.ok) {
           setDbState("connected");
           setDbError("");
+          if (data.mode) setStoreMode(data.mode);
           setTasks(Array.isArray(data.tasks) ? data.tasks : []);
           setStats(data.stats || EMPTY_STATS);
           setDataKey(queryKey);
@@ -329,6 +331,7 @@ export default function DashboardClient() {
 
     setModalState(null);
     setDbState("connected");
+    if (data.mode) setStoreMode(data.mode);
     showToast(editing ? "Task updated." : "Task created.", "success");
 
     let nextStatus = statusFilter;
@@ -408,6 +411,7 @@ export default function DashboardClient() {
           current.map((item) => (item.id === task.id ? data.task : item))
         );
       }
+      if (data.mode) setStoreMode(data.mode);
       showToast(
         nextCompleted ? "Task marked as completed." : "Task moved back to active.",
         "success"
@@ -463,6 +467,7 @@ export default function DashboardClient() {
       }
 
       setDeleteTarget(null);
+      if (data.mode) setStoreMode(data.mode);
       setTasks((current) => current.filter((item) => item.id !== target.id));
       showToast("Task deleted.", "success");
       await fetchTasks();
@@ -593,6 +598,7 @@ export default function DashboardClient() {
         activeView={activeView}
         stats={stats}
         dbState={dbState}
+        dataMode={storeMode}
         onNavigate={handleNavigate}
         onNewTask={openCreate}
       />
@@ -611,6 +617,7 @@ export default function DashboardClient() {
               activeView={activeView}
               stats={stats}
               dbState={dbState}
+              dataMode={storeMode}
               onNavigate={handleNavigate}
               onNewTask={openCreate}
             />
@@ -669,6 +676,31 @@ export default function DashboardClient() {
               every task.
             </p>
           </div>
+
+          {dbState === "connected" && storeMode === "demo" ? (
+            <div
+              role="status"
+              data-testid="demo-mode-banner"
+              className="mb-5 flex items-start gap-3 rounded-2xl border border-medium/25 bg-medium/10 px-4 py-3.5 sm:mb-6"
+            >
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-medium/15 text-medium">
+                <Info className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-ink">
+                  Demo mode — in-memory storage
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-[13px]">
+                  Tasks work normally while the app is running, but they reset when the
+                  server restarts or redeploys. Add{" "}
+                  <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-soft">
+                    MONGODB_URI
+                  </code>{" "}
+                  in Settings for permanent storage.
+                </p>
+              </div>
+            </div>
+          ) : null}
 
           {content}
         </div>

@@ -29,12 +29,14 @@ export default function Sidebar({
   activeView = "overview",
   stats = { total: 0, active: 0, completed: 0, completionRate: 0 },
   dbState = "checking",
+  dataMode = null,
   onNavigate,
   onNewTask,
 }) {
   const isDrawer = mode === "drawer";
   const panelRef = useRef(null);
   const connected = dbState === "connected";
+  const demoMode = dataMode === "demo";
   const showCounts = dbState === "connected";
 
   useDialog(onClose, panelRef, isDrawer);
@@ -47,7 +49,9 @@ export default function Sidebar({
   ];
 
   const dotClass = connected
-    ? "bg-low shadow-[0_0_10px_var(--low)]"
+    ? demoMode
+      ? "bg-accent shadow-[0_0_10px_var(--accent-glow)]"
+      : "bg-low shadow-[0_0_10px_var(--low)]"
     : dbState === "checking"
       ? "bg-medium animate-pulse"
       : "bg-high";
@@ -172,7 +176,9 @@ export default function Sidebar({
               className={cn(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
                 connected
-                  ? "bg-low/10 text-low"
+                  ? demoMode
+                    ? "bg-accent/10 text-accent"
+                    : "bg-low/10 text-low"
                   : dbState === "checking"
                     ? "bg-medium/10 text-medium"
                     : "bg-high/10 text-high"
@@ -180,10 +186,24 @@ export default function Sidebar({
             >
               <Database className="h-4 w-4" aria-hidden="true" />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-ink">MongoDB</p>
-              <p className="truncate text-[11px] font-medium text-muted">
-                {STATUS_COPY[dbState] ?? STATUS_COPY.checking}
+            <div
+              className="min-w-0 flex-1"
+              title={
+                connected && demoMode
+                  ? "In-memory demo storage — add MONGODB_URI in Settings for persistence"
+                  : undefined
+              }
+            >
+              <p className="text-xs font-bold text-ink" data-testid="storage-mode">
+                {connected && demoMode ? "Demo mode" : "MongoDB"}
+              </p>
+              <p
+                className="truncate text-[11px] font-medium text-muted"
+                data-testid="storage-status"
+              >
+                {connected && demoMode
+                  ? "In-memory · resets on restart"
+                  : STATUS_COPY[dbState] ?? STATUS_COPY.checking}
               </p>
             </div>
             <span className={cn("h-2 w-2 shrink-0 rounded-full", dotClass)} aria-hidden="true" />
