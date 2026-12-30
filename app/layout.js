@@ -21,7 +21,7 @@ export const viewport = {
   ],
 };
 
-const themeScript = `(function(){try{var stored=localStorage.getItem("taskflow-theme");var dark=stored?stored==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var root=document.documentElement;root.classList.toggle("dark",dark);root.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
+const themeScript = `(function(){try{var stored=localStorage.getItem("taskflow-theme");var dark=stored?stored==="dark":true;var root=document.documentElement;root.classList.toggle("dark",dark);root.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (

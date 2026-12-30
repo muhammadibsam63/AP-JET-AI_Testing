@@ -183,10 +183,13 @@ export default function DashboardClient() {
 
   useEffect(() => {
     if (dbState !== "connected" || initialLoading || prefersReducedMotion()) return undefined;
-    if (!dashboardRef.current) return undefined;
+    const scope = dashboardRef.current;
+    if (!scope) return undefined;
+    const targets = scope.querySelectorAll(".stat-card");
+    if (!targets.length) return undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        ".stat-card",
+        targets,
         { opacity: 0, y: 18 },
         {
           opacity: 1,
@@ -197,19 +200,22 @@ export default function DashboardClient() {
           clearProps: "opacity,transform",
         }
       );
-    }, dashboardRef);
+    }, scope);
     return () => ctx.revert();
   }, [dbState, initialLoading]);
 
   useEffect(() => {
     if (dbState !== "connected" || !dataKey) return undefined;
     if (listAnimatedKeyRef.current === dataKey) return undefined;
-    listAnimatedKeyRef.current = dataKey;
     if (prefersReducedMotion()) return undefined;
-    if (!listRef.current) return undefined;
+    const scope = listRef.current;
+    if (!scope) return undefined;
+    const targets = scope.querySelectorAll(".task-card");
+    if (!targets.length) return undefined;
+    listAnimatedKeyRef.current = dataKey;
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        ".task-card",
+        targets,
         { opacity: 0, y: 16, scale: 0.985 },
         {
           opacity: 1,
@@ -221,7 +227,7 @@ export default function DashboardClient() {
           clearProps: "opacity,transform",
         }
       );
-    }, listRef);
+    }, scope);
     return () => ctx.revert();
   }, [dataKey, dbState]);
 
